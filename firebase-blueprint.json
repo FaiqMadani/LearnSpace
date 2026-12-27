@@ -1,0 +1,505 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Registered LearnSpace user account profile with server-enforced RBAC role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "User full display name."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 160,
+          "description": "User email address (PII, restricted to owner and admins)."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["USER", "ADMIN"],
+          "description": "RBAC role; self-registration strictly enforces USER."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the account profile was created."
+        }
+      },
+      "required": ["uid", "name", "email", "role", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Learning category managed by admins.",
+      "type": "object",
+      "properties": {
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique category slug/ID."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Category display name."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 400,
+          "description": "Concise summary of the category."
+        },
+        "image": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Category image URL (http/https/relative) or icon key."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["categoryId", "name", "description", "image", "createdAt", "updatedAt"]
+    },
+    "Material": {
+      "title": "Material",
+      "description": "Structured learning material managed by admins and visible to users when published.",
+      "type": "object",
+      "properties": {
+        "materialId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the learning material."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Display title of the material."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000,
+          "description": "Overview description of the material."
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Foreign key referencing categories/{categoryId}."
+        },
+        "thumbnail": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional thumbnail image URL (http/https or relative path)."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 40000,
+          "description": "Structured learning content in safe Markdown subset."
+        },
+        "estimatedDuration": {
+          "type": "integer",
+          "description": "Estimated reading time in minutes (1 to 600)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published"],
+          "description": "Publication state; draft is admin-only."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who created the material."
+        }
+      },
+      "required": [
+        "materialId",
+        "title",
+        "description",
+        "categoryId",
+        "thumbnail",
+        "content",
+        "estimatedDuration",
+        "status",
+        "createdAt",
+        "updatedAt",
+        "createdBy"
+      ]
+    },
+    "Quiz": {
+      "title": "Quiz",
+      "description": "Interactive quiz linked to a learning material.",
+      "type": "object",
+      "properties": {
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the quiz."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Display title of the quiz."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Short summary explaining what the quiz covers."
+        },
+        "materialId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128,
+          "description": "Related materialId (or empty string if general)."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Optional legacy category label."
+        },
+        "duration": {
+          "type": "integer",
+          "description": "Recommended completion duration in minutes (1 to 180)."
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Cached count of questions in the quiz (0 to 50)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published"],
+          "description": "Publication status; draft is admin-only."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Boolean sync flag matching status == published."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the quiz was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": ["quizId", "title", "description", "totalQuestions", "isPublished", "createdAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "Participant-safe quiz question without answer key or explanation.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the question."
+        },
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reference ID of the parent quiz."
+        },
+        "order": {
+          "type": "integer",
+          "description": "1-based display sequence order inside the quiz."
+        },
+        "topic": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Topic label for the question."
+        },
+        "questionText": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 500,
+          "description": "The multiple-choice question prompt."
+        },
+        "options": {
+          "type": "object",
+          "description": "Four answer choices keyed by A, B, C, and D."
+        },
+        "score": {
+          "type": "integer",
+          "description": "Point weight awarded when answered correctly (1 to 100)."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether the question is published and readable by participants."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the question was created."
+        }
+      },
+      "required": [
+        "questionId",
+        "quizId",
+        "order",
+        "topic",
+        "questionText",
+        "options",
+        "isPublished",
+        "createdAt"
+      ]
+    },
+    "QuestionAnswer": {
+      "title": "QuestionAnswer",
+      "description": "Protected answer key and explanation isolated from public question reads until participant submits an answer.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Matching question identifier."
+        },
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent quiz identifier."
+        },
+        "correctAnswer": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D"],
+          "description": "The single correct option key."
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 600,
+          "description": "Concise explanation of why the correct option is right."
+        }
+      },
+      "required": ["questionId", "quizId", "correctAnswer", "explanation"]
+    },
+    "QuestionSubmission": {
+      "title": "QuestionSubmission",
+      "description": "Immutable lock record created when a participant submits an answer for a question.",
+      "type": "object",
+      "properties": {
+        "submissionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Deterministic ID formatted as {userId}__{questionId}."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated participant UID."
+        },
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Parent quiz identifier."
+        },
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Answered question identifier."
+        },
+        "selectedAnswer": {
+          "type": "string",
+          "enum": ["A", "B", "C", "D"],
+          "description": "The option key selected and locked by the participant."
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the answer was locked."
+        }
+      },
+      "required": [
+        "submissionId",
+        "userId",
+        "quizId",
+        "questionId",
+        "selectedAnswer",
+        "submittedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Final saved quiz attempt result for a participant.",
+      "type": "object",
+      "properties": {
+        "attemptId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the attempt."
+        },
+        "quizId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Reference ID of the completed quiz."
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Authenticated participant UID owning this attempt."
+        },
+        "participantName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80,
+          "description": "Optional display name for the participant."
+        },
+        "totalScore": {
+          "type": "integer",
+          "description": "Total quiz score (0 to 1000)."
+        },
+        "maxScore": {
+          "type": "integer",
+          "description": "Optional maximum attainable score (1 to 1000)."
+        },
+        "correctAnswers": {
+          "type": "integer",
+          "description": "Number of correctly answered questions (0 to 50)."
+        },
+        "incorrectAnswers": {
+          "type": "integer",
+          "description": "Number of incorrectly answered questions (0 to 50)."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Optional elapsed time in seconds (0 to 36000)."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the attempt was completed."
+        }
+      },
+      "required": [
+        "attemptId",
+        "quizId",
+        "userId",
+        "totalScore",
+        "correctAnswers",
+        "incorrectAnswers",
+        "completedAt"
+      ]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Trusted document whose existence grants admin privileges.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin user UID."
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User accounts with strict PII isolation (owner or admin read) and server-enforced USER default role."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Admin membership markers readable and writable only by existing verified admins."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Learning categories readable publicly/by signed-in users and writable only by admins."
+    },
+    "/materials/{materialId}": {
+      "schema": { "$ref": "#/entities/Material" },
+      "description": "Learning materials; draft visible only to admins, published visible to users and visitors."
+    },
+    "/quizzes/{quizId}": {
+      "schema": { "$ref": "#/entities/Quiz" },
+      "description": "Quiz metadata records readable when published and writable only by admins."
+    },
+    "/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Quiz question prompts, options (A-D), and point weight without exposing answer keys prior to submission."
+    },
+    "/question_answers/{questionId}": {
+      "schema": { "$ref": "#/entities/QuestionAnswer" },
+      "description": "Protected answer keys and explanations. List is admin-only; get requires an existing locked question_submissions document."
+    },
+    "/question_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/QuestionSubmission" },
+      "description": "Immutable per-user answer lock docs ({userId}__{questionId}) created when submitting an answer."
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Immutable completed quiz attempt results scoped strictly to the owning userId (or admin)."
+    }
+  }
+}

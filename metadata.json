@@ -1,0 +1,6 @@
+{
+  "name": "LearnSpace",
+  "description": "Portal pembelajaran interaktif untuk siswa, mahasiswa, dan masyarakat umum dengan materi terstruktur di bidang teknologi, pengembangan diri, bahasa, bisnis, dan pengetahuan umum.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
